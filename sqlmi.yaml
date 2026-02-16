@@ -1,0 +1,102 @@
+# NOTE: Values are rendered by Backstage template. Do not edit placeholders manually.
+
+# CAF-style names for RG & KV (derived from inputs)
+resource_group_name: "rg-cus-svsvsvvsfsd-dev-001"
+
+key_vault_name: "kv-cus-svsvsvvsfsd-dev-001"
+key_vault_rg_name: "rg-cus-svsvsvvsfsd-dev-001"
+
+mssql_managed_instances:
+  # Primary instance
+  - name: "sqlmi-cus-svsvsvvsfsd-dev-001"
+    license_type: "BasePrice"
+    location: "centralus"
+    sku_name: "GP_Gen5"
+    vcores: 4
+    storage_size_in_gb: 32
+
+    
+    subnet_name: "sn-cus-sharedservices-dev"
+    vnet_name: "vnet-cus-svsvsvvsfsd-dev-001"
+    
+
+    vnet_rg_name: null
+
+    administrator_login: "azureuser"
+    admin_login_username_secret_name: "azureuser-username"
+    admin_login_password_secret_name: "azureuser-password"
+    secret_expiration_date: null
+    collation: null
+    proxy_override: null
+    public_data_endpoint_enabled: false
+    storage_account_type: "LRS"
+    timezone_id: null
+    identity:
+      type: "SystemAssigned"
+    failover_instance: false
+    primary_instance_name: null
+
+  
+  # Secondary (failover) instance
+  - name: "sqlmi-cus-svsvsvvsfsd-dev-002"
+    license_type: "BasePrice"
+    location: "centralus"
+    sku_name: "GP_Gen5"
+    vcores: 4
+    storage_size_in_gb: 32
+
+    
+    subnet_name: "sn-cus-sharedservices-dev"
+    vnet_name: "vnet-cus-svsvsvvsfsd-dev-001"
+    
+
+    vnet_rg_name: null
+
+    administrator_login: "azureuser"
+    admin_login_username_secret_name: "azureuser2-username"
+    admin_login_password_secret_name: "azureuser2-password"
+    secret_expiration_date: null
+    collation: null
+    proxy_override: null
+    public_data_endpoint_enabled: false
+    storage_account_type: "LRS"
+    timezone_id: null
+    identity:
+      type: "SystemAssigned"
+    failover_instance: true
+    primary_instance_name: "sqlmi-cus-svsvsvvsfsd-dev-001"
+  
+
+# Databases created on the primary MI
+
+databases:
+
+  - name: "{{ db }}"
+    managed_instance_name: "sqlmi-cus-svsvsvvsfsd-dev-001"
+
+
+
+# AAD admin assignment for the primary MI
+aad_admin:
+  managed_instance_name: "sqlmi-cus-svsvsvvsfsd-dev-001"
+  login_username: "azureuser"
+  users: ["{{ u }}"]
+  service_principal_names: []
+  group_names: []
+  azuread_authentication_only: false
+
+# Failover group
+
+failover_group:
+  name: "fg-cus-svsvsvvsfsd-dev-001"
+  managed_instance_name: "sqlmi-cus-svsvsvvsfsd-dev-001"
+  failover_managed_instance_name: "sqlmi-cus-svsvsvvsfsd-dev-002"
+  readonly_endpoint_failover_policy_enabled: false
+  failover_policy_mode: "Automatic"
+  failover_grace_minutes: 60
+
+
+# Additional tags
+tags:
+  environment: "dev"
+  application: "svsvsvvsfsd"
